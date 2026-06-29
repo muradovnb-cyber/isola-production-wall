@@ -1,0 +1,676 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>ISOLA — Production Wall</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Inter:wght@300;400;500;600&display=swap');
+:root{--green:#1F4A35;--gold:#C9A96E;--white:#FAFAF8;--gray:#9ca3af;}
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{font-family:'Inter',sans-serif;background:#040c07;color:white;overflow-x:hidden;}
+
+/* ===== BG SVG ===== */
+#bg-wrap{position:fixed;inset:0;z-index:0;overflow:hidden;}
+#bg-wrap svg{width:100%;height:100%;object-fit:cover;}
+
+/* Animate blade spinning */
+#blade-group{transform-origin:871px 240px;animation:spinBlade 1.2s linear infinite;}
+@keyframes spinBlade{to{transform:rotate(360deg);}}
+
+/* Animate sliding table */
+#slide-table{animation:slideTable 4s ease-in-out infinite;}
+@keyframes slideTable{0%,100%{transform:translateX(0);}50%{transform:translateX(-80px);}}
+
+/* Animate dust particles */
+#dust-1{animation:dustFloat1 3s ease-in-out infinite;}
+#dust-2{animation:dustFloat2 2.5s ease-in-out infinite 0.5s;}
+#dust-3{animation:dustFloat3 3.5s ease-in-out infinite 1s;}
+#dust-4{animation:dustFloat1 2.8s ease-in-out infinite 1.5s;}
+#dust-5{animation:dustFloat2 4s ease-in-out infinite 0.3s;}
+@keyframes dustFloat1{0%,100%{transform:translate(0,0);opacity:0.6;}50%{transform:translate(-30px,-40px);opacity:0;}}
+@keyframes dustFloat2{0%,100%{transform:translate(0,0);opacity:0.5;}50%{transform:translate(-50px,-55px);opacity:0;}}
+@keyframes dustFloat3{0%,100%{transform:translate(0,0);opacity:0.4;}50%{transform:translate(-20px,-30px);opacity:0;}}
+
+/* Animate lights pulsing */
+#light1,#light2{animation:lightPulse 4s ease-in-out infinite;}
+@keyframes lightPulse{0%,100%{opacity:0.7;}50%{opacity:1;}}
+
+/* E-STOP pulse */
+#estop{animation:estopPulse 1.8s ease-in-out infinite;}
+@keyframes estopPulse{0%,100%{opacity:0.8;}50%{opacity:1;}}
+
+/* Digital readout blink */
+#digi{animation:digiBlink 3s ease-in-out infinite;}
+@keyframes digiBlink{0%,90%,100%{opacity:1;}95%{opacity:0.3;}}
+
+/* Overlay on bg */
+#bg-overlay{position:absolute;inset:0;background:linear-gradient(to bottom,rgba(3,8,5,0.74)0%,rgba(3,8,5,0.60)40%,rgba(3,8,5,0.80)100%);}
+
+/* ===== PROGRESS ===== */
+#prog{position:fixed;top:0;left:0;height:2px;width:0;background:linear-gradient(90deg,var(--green),var(--gold));z-index:9999;transition:width .1s linear;}
+
+/* ===== NAV ===== */
+#nav{position:fixed;top:2px;left:0;right:0;background:rgba(3,8,5,0.92);backdrop-filter:blur(20px);z-index:997;transform:translateY(-100%);transition:transform .45s cubic-bezier(.4,0,.2,1);border-bottom:1px solid rgba(201,169,110,0.1);}
+#nav.show{transform:translateY(0);}
+.nav-inner{max-width:1100px;margin:0 auto;padding:13px 20px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;}
+.nav-logo{font-family:'Playfair Display',serif;font-size:18px;letter-spacing:7px;color:white;white-space:nowrap;}
+.nav-links{display:flex;gap:16px;flex-wrap:wrap;}
+.nav-links a{color:rgba(255,255,255,0.4);text-decoration:none;font-size:10px;letter-spacing:1.5px;text-transform:uppercase;transition:color .2s;white-space:nowrap;}
+.nav-links a:hover,.nav-links a.active{color:var(--gold);}
+
+/* ===== CONTENT ===== */
+.content{position:relative;z-index:2;}
+.wrap{max-width:1100px;margin:0 auto;padding:0 20px;}
+
+/* ===== COVER ===== */
+.cover{min-height:100svh;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:80px 20px 60px;}
+.c-badge{border:1px solid rgba(201,169,110,0.35);color:var(--gold);font-size:10px;letter-spacing:4px;text-transform:uppercase;padding:6px 18px;margin-bottom:26px;opacity:0;animation:up 1s ease .3s forwards;}
+.c-logo{font-family:'Playfair Display',serif;font-weight:700;color:white;letter-spacing:12px;line-height:1;margin-bottom:6px;text-shadow:0 0 80px rgba(201,169,110,0.2),0 2px 40px rgba(0,0,0,.95);font-size:clamp(38px,9vw,96px);opacity:0;transform:translateY(40px);animation:up 1.2s cubic-bezier(.4,0,.2,1) .5s forwards;}
+.c-sub{color:rgba(255,255,255,0.38);font-size:clamp(9px,2vw,11px);letter-spacing:4px;text-transform:uppercase;margin-bottom:44px;opacity:0;animation:up 1s ease .9s forwards;}
+.c-line{width:0;height:1px;background:var(--gold);margin:0 auto 36px;animation:grow 1s ease 1.1s forwards;}
+@keyframes grow{to{width:72px;}}
+.c-title{font-family:'Playfair Display',serif;font-weight:400;color:white;max-width:500px;opacity:0;transform:translateY(20px);animation:up 1s ease 1.3s forwards;font-size:clamp(18px,3.5vw,32px);line-height:1.3;}
+.c-desc{color:rgba(255,255,255,0.3);font-size:10px;letter-spacing:2.5px;text-transform:uppercase;margin-top:10px;opacity:0;animation:up 1s ease 1.6s forwards;}
+@keyframes up{to{opacity:1;transform:translateY(0);}}
+.scroll-hint{position:absolute;bottom:28px;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:8px;color:rgba(255,255,255,0.28);font-size:9px;letter-spacing:2px;text-transform:uppercase;opacity:0;animation:up 1s ease 2.1s both;}
+.scroll-hint span{width:1px;height:36px;background:linear-gradient(to bottom,rgba(201,169,110,.55),transparent);animation:pulse 2s ease-in-out infinite;}
+@keyframes pulse{0%,100%{opacity:.4}50%{opacity:1}}
+
+/* ===== SECTION ===== */
+.section{padding:70px 0;}
+.glass{background:rgba(4,10,6,0.72);backdrop-filter:blur(24px) saturate(1.3);-webkit-backdrop-filter:blur(24px) saturate(1.3);border:1px solid rgba(201,169,110,0.1);border-radius:6px;padding:clamp(20px,4vw,48px);}
+
+/* ===== SECTION HEADER ===== */
+.s-head{display:flex;align-items:flex-start;gap:14px;margin-bottom:36px;}
+.s-num{font-family:'Playfair Display',serif;font-weight:700;color:rgba(201,169,110,0.1);line-height:1;flex-shrink:0;font-size:clamp(44px,7vw,72px);transition:color .5s;user-select:none;}
+.s-head:hover .s-num{color:rgba(201,169,110,0.22);}
+.s-meta h2{font-family:'Playfair Display',serif;color:white;font-size:clamp(18px,3vw,28px);margin-bottom:4px;line-height:1.2;}
+.s-meta p{font-size:10px;color:var(--gold);letter-spacing:2px;text-transform:uppercase;}
+
+/* ===== GRIDS ===== */
+.g{display:grid;gap:12px;}
+.g2{grid-template-columns:repeat(2,1fr);}
+.g3{grid-template-columns:repeat(3,1fr);}
+.g4{grid-template-columns:repeat(4,1fr);}
+@media(max-width:680px){.g2,.g3,.g4{grid-template-columns:1fr;}}
+@media(min-width:681px) and (max-width:900px){.g3,.g4{grid-template-columns:repeat(2,1fr);}}
+
+/* ===== CARD ===== */
+.card{background:rgba(10,20,13,0.78);border:1px solid rgba(255,255,255,0.07);border-top:2px solid var(--green);border-radius:4px;padding:clamp(16px,2.5vw,26px);cursor:pointer;transition:transform .35s cubic-bezier(.34,1.56,.64,1),border-color .3s,box-shadow .3s;-webkit-tap-highlight-color:transparent;}
+.card:hover,.card:active{transform:translateY(-5px);border-color:rgba(201,169,110,.38);box-shadow:0 16px 44px rgba(0,0,0,.55);}
+.card.gold{border-top-color:var(--gold);}
+.card.red{border-top-color:#c0392b;}
+.card-ico{font-size:24px;margin-bottom:10px;display:block;transition:transform .4s cubic-bezier(.34,1.56,.64,1);}
+.card:hover .card-ico,.card:active .card-ico{transform:scale(1.2) rotate(-8deg);}
+.card h3{font-size:11px;font-weight:700;color:var(--gold);text-transform:uppercase;letter-spacing:.8px;margin-bottom:6px;}
+.card p{font-size:12px;color:rgba(255,255,255,0.5);line-height:1.6;}
+.hint{margin-top:10px;font-size:10px;color:rgba(201,169,110,.4);font-weight:600;letter-spacing:1px;text-transform:uppercase;opacity:0;transition:opacity .2s;}
+.hint::after{content:' →';}
+.card:hover .hint{opacity:1;}
+
+/* ===== KPI ROW ===== */
+.kpi-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:13px 16px;background:rgba(10,20,13,0.78);border:1px solid rgba(255,255,255,0.06);border-left:3px solid var(--green);border-radius:3px;cursor:pointer;transition:transform .3s cubic-bezier(.34,1.56,.64,1),border-color .3s,box-shadow .3s;-webkit-tap-highlight-color:transparent;}
+.kpi-row:hover,.kpi-row:active{transform:translateX(5px);border-left-color:var(--gold);box-shadow:-3px 0 0 var(--gold);}
+.kpi-l{flex:1;min-width:0;}
+.kpi-l h3{font-size:13px;font-weight:500;color:white;margin-bottom:2px;}
+.kpi-l p{font-size:11px;color:rgba(255,255,255,.35);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.kpi-sc{font-family:'Playfair Display',serif;font-size:26px;font-weight:700;color:var(--green);flex-shrink:0;transition:color .3s;}
+.kpi-row:hover .kpi-sc,.kpi-row:active .kpi-sc{color:var(--gold);}
+.kpi-arr{color:rgba(201,169,110,.35);font-size:12px;opacity:0;transition:opacity .2s;flex-shrink:0;}
+.kpi-row:hover .kpi-arr{opacity:1;}
+
+/* ===== STATS ===== */
+.stat-row{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:28px;}
+@media(max-width:680px){.stat-row{grid-template-columns:repeat(2,1fr);}}
+.stat{text-align:center;padding:24px 10px;background:rgba(10,20,13,0.78);border:1px solid rgba(255,255,255,.05);border-radius:4px;transition:transform .35s cubic-bezier(.34,1.56,.64,1),box-shadow .3s;cursor:default;}
+.stat:hover{transform:translateY(-4px) scale(1.02);box-shadow:0 16px 38px rgba(0,0,0,.5);}
+.stat-v{font-family:'Playfair Display',serif;font-size:clamp(24px,4vw,38px);font-weight:700;color:white;display:block;transition:color .3s;}
+.stat:hover .stat-v{color:var(--gold);}
+.stat-l{font-size:10px;color:rgba(255,255,255,.28);text-transform:uppercase;letter-spacing:1px;margin-top:5px;line-height:1.4;}
+
+/* ===== COMM ===== */
+.comm{text-align:center;padding:clamp(20px,3.5vw,36px) 14px;background:rgba(10,20,13,0.78);border:1px solid rgba(255,255,255,.06);border-bottom:2px solid var(--gold);border-radius:4px;cursor:pointer;transition:transform .35s cubic-bezier(.34,1.56,.64,1),box-shadow .3s;-webkit-tap-highlight-color:transparent;}
+.comm:hover,.comm:active{transform:translateY(-6px);box-shadow:0 20px 44px rgba(0,0,0,.5);}
+.comm-v{font-family:'Playfair Display',serif;font-size:clamp(24px,4.5vw,38px);font-weight:700;color:white;margin-bottom:6px;transition:color .3s;}
+.comm:hover .comm-v,.comm:active .comm-v{color:var(--gold);}
+.comm-l{font-size:10px;color:rgba(255,255,255,.35);text-transform:uppercase;letter-spacing:1px;line-height:1.5;}
+
+/* ===== PB ===== */
+.pb-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+@media(max-width:560px){.pb-grid{grid-template-columns:1fr;}}
+.pb{border-radius:4px;padding:clamp(16px,3vw,28px);cursor:pointer;transition:transform .3s;}
+.pb:hover{transform:scale(1.01);}
+.pb.bon{background:rgba(31,74,53,0.28);border-left:3px solid var(--green);}
+.pb.pen{background:rgba(192,57,43,0.16);border-left:3px solid #c0392b;}
+.pb h3{font-size:10px;font-weight:700;letter-spacing:2px;text-transform:uppercase;margin-bottom:14px;}
+.pb.bon h3{color:#6fcf97;}
+.pb.pen h3{color:#e74c3c;}
+.pb-r{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid rgba(255,255,255,.06);font-size:12px;color:rgba(255,255,255,.58);gap:8px;transition:padding-left .2s;}
+.pb-r:hover{padding-left:5px;}
+.pb-r:last-child{border-bottom:none;}
+.pb-v{font-weight:700;font-size:11px;white-space:nowrap;flex-shrink:0;}
+.pb.bon .pb-v{color:#6fcf97;}
+.pb.pen .pb-v{color:#e74c3c;}
+
+/* ===== VALUES ===== */
+.val{padding:clamp(20px,3.5vw,34px) clamp(14px,2.5vw,22px);text-align:center;background:rgba(10,20,13,0.78);border:1px solid rgba(255,255,255,.06);border-radius:4px;cursor:pointer;transition:transform .4s cubic-bezier(.34,1.56,.64,1),box-shadow .4s,border-color .3s;-webkit-tap-highlight-color:transparent;}
+.val:hover,.val:active{transform:translateY(-6px);box-shadow:0 22px 48px rgba(0,0,0,.5);border-color:rgba(201,169,110,.16);}
+.val-n{font-family:'Playfair Display',serif;font-size:clamp(32px,5.5vw,48px);color:rgba(201,169,110,0.1);margin-bottom:10px;display:block;transition:transform .4s cubic-bezier(.34,1.56,.64,1),color .4s;}
+.val:hover .val-n,.val:active .val-n{transform:rotate(8deg) scale(1.1);color:rgba(201,169,110,.22);}
+.val-t{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:1.5px;color:var(--gold);margin-bottom:7px;}
+.val-d{font-size:11px;color:rgba(255,255,255,.4);line-height:1.6;}
+
+/* ===== HIGHLIGHT ===== */
+.hl{background:rgba(31,74,53,0.3);border-left:3px solid var(--green);color:rgba(255,255,255,.72);padding:16px 22px;border-radius:3px;font-size:13px;font-style:italic;margin:18px 0;transition:transform .3s,box-shadow .3s;}
+.hl:hover{transform:translateX(4px);box-shadow:-3px 0 0 var(--gold);}
+
+/* ===== TIMELINE ===== */
+.tl{padding-left:30px;position:relative;}
+.tl::before{content:'';position:absolute;left:5px;top:0;bottom:0;width:2px;background:linear-gradient(to bottom,var(--green),var(--gold),transparent);}
+.ti{position:relative;margin-bottom:26px;cursor:pointer;transition:transform .3s;-webkit-tap-highlight-color:transparent;}
+.ti:hover,.ti:active{transform:translateX(5px);}
+.ti::before{content:'';position:absolute;left:-26px;top:4px;width:12px;height:12px;border-radius:50%;background:var(--green);border:2px solid #040c07;box-shadow:0 0 0 3px rgba(31,74,53,.22);transition:transform .3s,background .3s;}
+.ti:hover::before,.ti:active::before{transform:scale(1.4);background:var(--gold);}
+.ti-t{font-size:9px;color:var(--gold);font-weight:700;letter-spacing:2px;text-transform:uppercase;margin-bottom:2px;}
+.ti h3{font-size:13px;font-weight:500;color:white;margin-bottom:2px;}
+.ti p{font-size:11px;color:rgba(255,255,255,.4);}
+
+/* ===== RULES ===== */
+.rules{list-style:none;}
+.rules li{display:flex;align-items:flex-start;gap:11px;padding:12px 0;border-bottom:1px solid rgba(255,255,255,.06);font-size:12px;color:rgba(255,255,255,.58);transition:padding-left .25s;}
+.rules li:hover{padding-left:5px;}
+.rules li:last-child{border-bottom:none;}
+.rdot{width:26px;height:26px;border-radius:50%;background:var(--green);color:white;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;flex-shrink:0;margin-top:1px;transition:transform .4s cubic-bezier(.34,1.56,.64,1);}
+.rules li:hover .rdot{transform:rotate(360deg);}
+.rdot.w{background:#e67e22;}
+
+/* ===== BADGES ===== */
+.badge{display:inline-block;font-size:10px;padding:2px 8px;border-radius:20px;margin-top:9px;font-weight:600;letter-spacing:.4px;}
+.bg{background:rgba(31,74,53,.5);color:#6fcf97;border:1px solid rgba(31,74,53,.65);}
+.bo{background:rgba(201,169,110,.14);color:var(--gold);border:1px solid rgba(201,169,110,.22);}
+.br{background:rgba(192,57,43,.26);color:#e74c3c;border:1px solid rgba(192,57,43,.38);}
+
+/* ===== MANIFESTO ===== */
+.manifesto{padding:90px 0;text-align:center;}
+.man{max-width:680px;margin:0 auto;padding:0 20px;}
+.man h2{font-family:'Playfair Display',serif;font-size:clamp(26px,5vw,42px);color:white;margin-bottom:22px;}
+.man p{color:rgba(255,255,255,.52);font-size:clamp(13px,2.2vw,16px);line-height:1.9;}
+.man-q{color:var(--gold);font-size:clamp(14px,2.5vw,19px);font-style:italic;margin-top:32px;display:block;font-family:'Playfair Display',serif;}
+
+/* ===== FOOTER ===== */
+.footer-wrap{border-top:1px solid rgba(255,255,255,.06);}
+.footer{padding:40px 20px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:14px;max-width:1100px;margin:0 auto;}
+.f-logo{font-family:'Playfair Display',serif;font-size:24px;color:white;letter-spacing:7px;}
+.f-info{text-align:right;color:rgba(255,255,255,.22);font-size:11px;line-height:1.9;}
+@media(max-width:460px){.footer{justify-content:center;}.f-info{text-align:center;}}
+
+/* ===== SCROLL REVEAL ===== */
+.r{opacity:0;transform:translateY(38px);transition:opacity .7s cubic-bezier(.4,0,.2,1),transform .7s cubic-bezier(.4,0,.2,1);}
+.rl{opacity:0;transform:translateX(-42px);transition:opacity .7s ease,transform .7s ease;}
+.rr{opacity:0;transform:translateX(42px);transition:opacity .7s ease,transform .7s ease;}
+.rs{opacity:0;transform:scale(.88);transition:opacity .65s ease,transform .65s cubic-bezier(.34,1.56,.64,1);}
+.rro{opacity:0;transform:rotate(-5deg) scale(.9);transition:opacity .7s ease,transform .7s cubic-bezier(.34,1.56,.64,1);}
+.d1{transition-delay:.07s}.d2{transition-delay:.14s}.d3{transition-delay:.21s}
+.d4{transition-delay:.28s}.d5{transition-delay:.35s}.d6{transition-delay:.42s}
+.vis{opacity:1!important;transform:none!important;}
+
+/* ===== MODAL ===== */
+.mOv{position:fixed;inset:0;background:rgba(0,0,0,.84);backdrop-filter:blur(14px);z-index:10000;display:flex;align-items:center;justify-content:center;padding:14px;opacity:0;pointer-events:none;transition:opacity .3s;}
+.mOv.open{opacity:1;pointer-events:all;}
+.modal{background:#09180e;border:1px solid rgba(201,169,110,.14);border-radius:6px;width:100%;max-width:620px;max-height:88vh;overflow-y:auto;position:relative;transform:scale(.88) translateY(34px);transition:transform .4s cubic-bezier(.34,1.56,.64,1);box-shadow:0 40px 90px rgba(0,0,0,.85);}
+.mOv.open .modal{transform:scale(1) translateY(0);}
+.modal-top{background:linear-gradient(135deg,#071210,#101f16);padding:26px 28px 20px;position:sticky;top:0;z-index:1;border-bottom:1px solid rgba(201,169,110,.1);}
+.m-tag{font-size:9px;color:var(--gold);letter-spacing:3px;text-transform:uppercase;margin-bottom:6px;}
+.modal-top h2{font-family:'Playfair Display',serif;font-size:clamp(17px,3.5vw,22px);color:white;font-weight:500;padding-right:36px;}
+.m-close{position:absolute;top:14px;right:14px;width:30px;height:30px;border-radius:50%;background:rgba(255,255,255,.07);border:none;cursor:pointer;color:rgba(255,255,255,.55);font-size:14px;display:flex;align-items:center;justify-content:center;transition:background .2s,transform .2s;}
+.m-close:hover{background:rgba(201,169,110,.18);color:var(--gold);transform:rotate(90deg);}
+.modal-body{padding:24px 28px 34px;}
+.modal-body p{font-size:13px;color:rgba(255,255,255,.55);line-height:1.8;margin-bottom:11px;}
+.modal-body h4{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:1.5px;color:var(--gold);margin:18px 0 9px;}
+.mrow{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid rgba(255,255,255,.06);font-size:12px;color:rgba(255,255,255,.58);gap:8px;transition:padding-left .2s;}
+.mrow:hover{padding-left:4px;}
+.mrow:last-child{border-bottom:none;}
+.mv{font-weight:700;color:white;font-size:12px;text-align:right;flex-shrink:0;}
+.mv.r{color:#e74c3c;}
+</style>
+</head>
+<body>
+
+<!-- ===== ANIMATED SVG BACKGROUND ===== -->
+<div id="bg-wrap">
+<svg viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice">
+<defs>
+  <radialGradient id="amb" cx="45%" cy="35%" r="70%"><stop offset="0%" stop-color="#1a3a28" stop-opacity=".9"/><stop offset="60%" stop-color="#0a1810" stop-opacity="1"/><stop offset="100%" stop-color="#050c08" stop-opacity="1"/></radialGradient>
+  <radialGradient id="spot" cx="50%" cy="45%" r="42%"><stop offset="0%" stop-color="#2a5038" stop-opacity=".6"/><stop offset="100%" stop-color="transparent" stop-opacity="0"/></radialGradient>
+  <linearGradient id="floor_g" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#0e2018"/><stop offset="100%" stop-color="#030808"/></linearGradient>
+  <linearGradient id="steel_g" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#2a4035"/><stop offset="40%" stop-color="#1a2e24"/><stop offset="100%" stop-color="#0e1c14"/></linearGradient>
+  <radialGradient id="blade_g" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#3a6050"/><stop offset="70%" stop-color="#1e3828"/><stop offset="100%" stop-color="#0e2018"/></radialGradient>
+  <linearGradient id="table_g" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#0e2018"/><stop offset="30%" stop-color="#1a3528"/><stop offset="55%" stop-color="#243c2e"/><stop offset="80%" stop-color="#1a3528"/><stop offset="100%" stop-color="#0e2018"/></linearGradient>
+  <filter id="blur3"><feGaussianBlur stdDeviation="3"/></filter>
+  <filter id="blur8"><feGaussianBlur stdDeviation="8"/></filter>
+  <filter id="blur15"><feGaussianBlur stdDeviation="15"/></filter>
+</defs>
+
+<!-- BG -->
+<rect width="1920" height="1080" fill="#040c07"/>
+<rect width="1920" height="1080" fill="url(#amb)"/>
+
+<!-- BACK WALL -->
+<rect x="0" y="0" width="1920" height="585" fill="#0a1810"/>
+<g stroke="#0d1e14" stroke-width="2.5" opacity=".8">
+  <line x1="240" y1="0" x2="240" y2="565"/><line x1="480" y1="0" x2="480" y2="565"/>
+  <line x1="720" y1="0" x2="720" y2="565"/><line x1="960" y1="0" x2="960" y2="565"/>
+  <line x1="1200" y1="0" x2="1200" y2="565"/><line x1="1440" y1="0" x2="1440" y2="565"/>
+  <line x1="1680" y1="0" x2="1680" y2="565"/>
+</g>
+<rect x="0" y="557" width="1920" height="14" fill="#0c1c12"/>
+
+<!-- FLOOR -->
+<rect x="0" y="571" width="1920" height="509" fill="url(#floor_g)"/>
+<g stroke="#0d2014" stroke-width=".8" opacity=".55">
+  <line x1="0" y1="625" x2="1920" y2="625"/><line x1="0" y1="685" x2="1920" y2="685"/>
+  <line x1="0" y1="745" x2="1920" y2="745"/><line x1="0" y1="805" x2="1920" y2="805"/>
+  <line x1="0" y1="865" x2="1920" y2="865"/><line x1="0" y1="925" x2="1920" y2="925"/>
+  <line x1="0" y1="985" x2="1920" y2="985"/><line x1="0" y1="1045" x2="1920" y2="1045"/>
+  <line x1="280" y1="571" x2="100" y2="1080"/><line x1="560" y1="571" x2="340" y2="1080"/>
+  <line x1="840" y1="571" x2="570" y2="1080"/><line x1="1080" y1="571" x2="960" y2="1080"/>
+  <line x1="1360" y1="571" x2="1290" y2="1080"/><line x1="1640" y1="571" x2="1510" y2="1080"/>
+  <line x1="1920" y1="571" x2="1730" y2="1080"/>
+</g>
+
+<!-- MACHINE BODY -->
+<rect x="565" y="294" width="795" height="278" rx="6" fill="url(#steel_g)"/>
+<rect x="565" y="294" width="795" height="278" rx="6" fill="none" stroke="#1a3028" stroke-width="1.5"/>
+<line x1="760" y1="294" x2="760" y2="572" stroke="#142618" stroke-width="1.5"/>
+<line x1="960" y1="294" x2="960" y2="572" stroke="#142618" stroke-width="1.5"/>
+<line x1="1160" y1="294" x2="1160" y2="572" stroke="#142618" stroke-width="1.5"/>
+<!-- vent slots -->
+<g fill="none" stroke="#0e2018" stroke-width="1">
+  <rect x="592" y="362" width="138" height="5" rx="2"/><rect x="592" y="375" width="138" height="5" rx="2"/>
+  <rect x="592" y="388" width="138" height="5" rx="2"/><rect x="592" y="401" width="138" height="5" rx="2"/>
+  <rect x="592" y="414" width="138" height="5" rx="2"/>
+</g>
+<!-- top edge -->
+<rect x="565" y="294" width="795" height="5" rx="2" fill="#243c2e"/>
+
+<!-- TABLE TOP -->
+<rect x="542" y="276" width="836" height="22" rx="4" fill="url(#table_g)"/>
+<rect x="542" y="276" width="836" height="22" rx="4" fill="none" stroke="#1e3830" stroke-width="1"/>
+<g stroke="#1a3028" stroke-width=".5" opacity=".4">
+  <line x1="542" y1="282" x2="1378" y2="282"/><line x1="542" y1="288" x2="1378" y2="288"/>
+</g>
+
+<!-- SLIDING TABLE (animated) -->
+<g id="slide-table">
+  <rect x="200" y="272" width="350" height="28" rx="3" fill="#162a1e"/>
+  <rect x="200" y="272" width="350" height="28" rx="3" fill="none" stroke="#1a3028" stroke-width="1"/>
+  <rect x="200" y="279" width="350" height="4" rx="2" fill="#0e1e16"/>
+  <rect x="200" y="287" width="350" height="4" rx="2" fill="#0e1e16"/>
+  <!-- WORKPIECE WOOD -->
+  <rect x="225" y="271" width="300" height="21" rx="2" fill="#5c3a1a"/>
+  <g stroke="#4a2e12" stroke-width=".8" opacity=".55">
+    <line x1="245" y1="271" x2="265" y2="292"/><line x1="285" y1="271" x2="308" y2="292"/>
+    <line x1="325" y1="271" x2="352" y2="292"/><line x1="365" y1="271" x2="398" y2="292"/>
+    <line x1="405" y1="271" x2="443" y2="292"/><line x1="445" y1="271" x2="488" y2="292"/>
+    <line x1="488" y1="271" x2="510" y2="292"/>
+  </g>
+</g>
+
+<!-- BLADE SLOT -->
+<rect x="863" y="268" width="16" height="32" rx="1" fill="#020808"/>
+
+<!-- SPINNING BLADE -->
+<g id="blade-group">
+  <!-- disc -->
+  <circle cx="871" cy="242" r="96" fill="url(#blade_g)"/>
+  <!-- structural lines -->
+  <g stroke="#2a4838" stroke-width="2.5" fill="none">
+    <line x1="775" y1="242" x2="967" y2="242"/>
+    <line x1="871" y1="146" x2="871" y2="338"/>
+    <line x1="803" y1="174" x2="939" y2="310"/>
+    <line x1="803" y1="310" x2="939" y2="174"/>
+  </g>
+  <!-- expansion slots -->
+  <g stroke="#1e3028" stroke-width="1.8" fill="none" opacity=".5">
+    <path d="M921,242 a50,50 0 0,1 15,44"/><path d="M821,242 a50,50 0 0,1 -15,-44"/>
+    <path d="M871,292 a50,50 0 0,1 -44,15"/><path d="M871,192 a50,50 0 0,1 44,-15"/>
+  </g>
+  <!-- teeth -->
+  <g fill="#5a8878">
+    <polygon points="967,242 980,245 967,248"/><polygon points="960,272 971,280 958,281"/>
+    <polygon points="942,299 950,311 937,309"/><polygon points="915,320 919,333 907,327"/>
+    <polygon points="885,334 882,347 873,339"/><polygon points="853,335 847,348 840,338"/>
+    <polygon points="822,327 811,337 807,324"/><polygon points="796,309 782,315 782,302"/>
+    <polygon points="776,283 761,284 764,271"/><polygon points="765,254 749,250 756,239"/>
+    <polygon points="764,223 749,217 758,207"/><polygon points="772,194 760,183 773,176"/>
+    <polygon points="791,168 783,156 797,152"/><polygon points="817,149 813,135 826,136"/>
+    <polygon points="847,138 847,123 860,126"/><polygon points="878,136 883,121 893,128"/>
+    <polygon points="908,143 917,131 924,140"/><polygon points="932,161 945,150 949,161"/>
+    <polygon points="950,185 964,178 965,190"/><polygon points="961,211 976,208 974,220"/>
+  </g>
+  <!-- arbor -->
+  <circle cx="871" cy="242" r="13" fill="#030808"/>
+  <circle cx="871" cy="242" r="13" fill="none" stroke="#2a4838" stroke-width="2"/>
+  <!-- shine -->
+  <path d="M782,194 Q832,163 902,178" fill="none" stroke="rgba(150,200,170,0.14)" stroke-width="3"/>
+</g>
+
+<!-- BLADE GUARD -->
+<ellipse cx="871" cy="228" rx="106" ry="78" fill="rgba(50,100,70,0.07)" stroke="#2a4838" stroke-width="1"/>
+<!-- guard arm -->
+<rect x="868" y="142" width="7" height="88" rx="2" fill="#1a3028"/>
+
+<!-- RIVING KNIFE -->
+<rect x="877" y="197" width="5" height="78" rx="1" fill="#1e3830" stroke="#2a4838" stroke-width=".8"/>
+
+<!-- FENCE RAIL -->
+<rect x="542" y="265" width="836" height="7" rx="2" fill="#142618"/>
+<!-- RIP FENCE -->
+<rect x="1022" y="268" width="18" height="30" rx="2" fill="#1e3528" stroke="#2a4838" stroke-width="1"/>
+
+<!-- CONTROL PANEL -->
+<rect x="1188" y="304" width="106" height="160" rx="6" fill="#0c1c12"/>
+<rect x="1188" y="304" width="106" height="160" rx="6" fill="none" stroke="#1a3028" stroke-width="1"/>
+<!-- E-STOP -->
+<g id="estop">
+  <circle cx="1241" cy="342" r="20" fill="#7a1414"/>
+  <circle cx="1241" cy="342" r="20" fill="none" stroke="#c0392b" stroke-width="2"/>
+  <circle cx="1241" cy="342" r="14" fill="#c0392b" opacity=".85"/>
+  <text x="1241" y="346" text-anchor="middle" fill="white" font-size="7" font-family="Arial" font-weight="bold">STOP</text>
+</g>
+<!-- ON button -->
+<circle cx="1241" cy="386" r="13" fill="#1a6030"/>
+<circle cx="1241" cy="386" r="13" fill="none" stroke="#27ae60" stroke-width="1.5"/>
+<circle cx="1241" cy="386" r="8" fill="#27ae60" opacity=".8"/>
+<!-- Readout -->
+<rect x="1203" y="410" width="76" height="28" rx="3" fill="#010a04"/>
+<rect x="1203" y="410" width="76" height="28" rx="3" fill="none" stroke="#0e2818" stroke-width="1"/>
+<text id="digi" x="1241" y="429" text-anchor="middle" fill="#00e050" font-size="11" font-family="monospace">45.0 mm</text>
+<text x="1241" y="452" text-anchor="middle" fill="#1a3828" font-size="6.5" font-family="Arial" letter-spacing="2">ALTENDORF</text>
+
+<!-- MOTOR HOUSING -->
+<rect x="1052" y="362" width="106" height="78" rx="8" fill="#0e1e16"/>
+<rect x="1052" y="362" width="106" height="78" rx="8" fill="none" stroke="#142614" stroke-width="1"/>
+<g stroke="#162614" stroke-width="1.8">
+  <line x1="1062" y1="362" x2="1062" y2="440"/><line x1="1074" y1="362" x2="1074" y2="440"/>
+  <line x1="1086" y1="362" x2="1086" y2="440"/><line x1="1098" y1="362" x2="1098" y2="440"/>
+  <line x1="1110" y1="362" x2="1110" y2="440"/><line x1="1122" y1="362" x2="1122" y2="440"/>
+  <line x1="1134" y1="362" x2="1134" y2="440"/><line x1="1146" y1="362" x2="1146" y2="440"/>
+</g>
+
+<!-- MACHINE LEGS -->
+<rect x="592" y="572" width="76" height="46" rx="3" fill="#0a1810"/>
+<rect x="1255" y="572" width="76" height="46" rx="3" fill="#0a1810"/>
+<circle cx="618" cy="620" r="12" fill="none" stroke="#142814" stroke-width="2.5"/>
+<circle cx="645" cy="620" r="12" fill="none" stroke="#142814" stroke-width="2.5"/>
+<circle cx="1282" cy="620" r="12" fill="none" stroke="#142814" stroke-width="2.5"/>
+<circle cx="1308" cy="620" r="12" fill="none" stroke="#142814" stroke-width="2.5"/>
+
+<!-- brand label -->
+<text x="871" y="462" text-anchor="middle" fill="#1e3830" font-size="12" font-family="Arial" font-weight="bold" letter-spacing="5">ALTENDORF  WA 80</text>
+
+<!-- DUST PARTICLES (animated) -->
+<circle id="dust-1" cx="810" cy="295" r="3" fill="#c9a96e" opacity=".55"/>
+<circle id="dust-2" cx="790" cy="310" r="2" fill="#c9a96e" opacity=".45"/>
+<circle id="dust-3" cx="840" cy="285" r="2.5" fill="#a07840" opacity=".4"/>
+<circle id="dust-4" cx="770" cy="325" r="1.5" fill="#c9a96e" opacity=".5"/>
+<circle id="dust-5" cx="826" cy="308" r="2" fill="#b08848" opacity=".38"/>
+<!-- Static smaller particles -->
+<circle cx="750" cy="340" r="1.5" fill="#c9a96e" opacity=".25"/>
+<circle cx="890" cy="265" r="1" fill="#c9a96e" opacity=".3"/>
+<circle cx="860" cy="330" r="1" fill="#a07840" opacity=".2"/>
+
+<!-- DUST CLOUD near blade -->
+<ellipse cx="830" cy="300" rx="38" ry="22" fill="#3a2810" opacity=".28" filter="url(#blur3)"/>
+
+<!-- OVERHEAD LIGHTS -->
+<rect id="light1" x="352" y="0" width="7" height="28" fill="#1e3828"/>
+<rect x="333" y="26" width="46" height="11" rx="3" fill="#243c2e"/>
+<ellipse cx="356" cy="45" rx="170" ry="240" fill="rgba(180,230,200,0.042)" filter="url(#blur8)"/>
+<rect id="light2" x="1562" y="0" width="7" height="28" fill="#1e3828"/>
+<rect x="1543" y="26" width="46" height="11" rx="3" fill="#243c2e"/>
+<ellipse cx="1566" cy="45" rx="170" ry="240" fill="rgba(180,230,200,0.033)" filter="url(#blur8)"/>
+
+<!-- SPOT on machine -->
+<ellipse cx="871" cy="400" rx="240" ry="330" fill="rgba(40,80,55,0.1)" filter="url(#blur8)"/>
+<!-- Blade glow -->
+<circle cx="871" cy="242" r="78" fill="rgba(60,110,80,0.07)" filter="url(#blur15)"/>
+
+<!-- CUT KERF glow on wood -->
+<rect x="862" y="270" width="4" height="20" fill="rgba(80,140,100,0.12)" filter="url(#blur3)"/>
+
+<!-- SHADOW UNDER MACHINE -->
+<ellipse cx="960" cy="590" rx="420" ry="36" fill="rgba(0,0,0,.72)" filter="url(#blur3)"/>
+
+<!-- Final atmosphere vignette -->
+<rect width="1920" height="1080" fill="rgba(8,20,12,0.12)"/>
+</svg>
+<div id="bg-overlay"></div>
+</div>
+
+<div id="prog"></div>
+
+<!-- NAV -->
+<nav id="nav">
+  <div class="nav-inner">
+    <div class="nav-logo">ISOLA</div>
+    <div class="nav-links">
+      <a href="#s1">Ценности</a><a href="#s2">Клиент</a><a href="#s3">KPI</a>
+      <a href="#s4">Производство</a><a href="#s5">Мотивация</a>
+      <a href="#s6">Дисциплина</a><a href="#s7">Digital</a>
+    </div>
+  </div>
+</nav>
+
+<div class="content">
+
+<!-- COVER -->
+<div class="cover">
+  <div class="c-badge">Корпоративный стандарт · 2026</div>
+  <div class="c-logo">ISOLA</div>
+  <div class="c-sub">Interior Solutions · Tashkent · Since 2008</div>
+  <div class="c-line"></div>
+  <div class="c-title">Регламент. KPI. Ценности. Мотивация.</div>
+  <div class="c-desc">Нажмите на любой блок для подробностей</div>
+  <div class="scroll-hint">Scroll<span></span></div>
+</div>
+
+<!-- S1 -->
+<div class="section" id="s1"><div class="wrap"><div class="glass">
+  <div class="s-head r"><div class="s-num">01</div><div class="s-meta"><h2>Миссия и ценности</h2><p>Фундамент корпоративной культуры</p></div></div>
+  <div class="hl r">«ISOLA создаёт пространства, которые живут долго. Мы не продаём мебель — мы создаём среду, в которой происходит жизнь наших клиентов.»</div>
+  <div class="g g3" style="margin-top:24px">
+    <div class="val rs d1" onclick="om('val1')"><span class="val-n">I</span><div class="val-t">Клиент — руководитель</div><div class="val-d">Связь в течение 1 дня — стандарт.</div></div>
+    <div class="val rs d2" onclick="om('val2')"><span class="val-n">II</span><div class="val-t">Слово — договор</div><div class="val-d">Всё обещанное выполняется.</div></div>
+    <div class="val rs d3" onclick="om('val3')"><span class="val-n">III</span><div class="val-t">Качество без компромиссов</div><div class="val-d">Контроль на каждом этапе.</div></div>
+    <div class="val rs d4" onclick="om('val4')"><span class="val-n">IV</span><div class="val-t">Единая команда</div><div class="val-d">Продажи, производство, снабжение.</div></div>
+    <div class="val rs d5" onclick="om('val5')"><span class="val-n">V</span><div class="val-t">Рост каждый день</div><div class="val-d">Новые технологии — часть работы.</div></div>
+    <div class="val rs d6" onclick="om('val6')"><span class="val-n">VI</span><div class="val-t">Репутация — актив</div><div class="val-d">Каждый заказ — рекомендация.</div></div>
+  </div>
+</div></div></div>
+
+<!-- S2 -->
+<div class="section" id="s2"><div class="wrap"><div class="glass">
+  <div class="s-head r"><div class="s-num">02</div><div class="s-meta"><h2>Стандарты работы с клиентом</h2><p>От первого контакта до лояльности</p></div></div>
+  <div class="tl">
+    <div class="ti r d1" onclick="om('cl1')"><div class="ti-t">День 1</div><h3>Первый контакт → 2 варианта КП</h3><p>Связь в течение 1 рабочего дня.</p></div>
+    <div class="ti r d2" onclick="om('cl2')"><div class="ti-t">День 1–3</div><h3>Обработка и согласование</h3><p>Проектный заказ — 3 дня, кухни — 1 день.</p></div>
+    <div class="ti r d3" onclick="om('cl3')"><div class="ti-t">Перед производством</div><h3>Полное согласование деталей</h3><p>Один канал — менеджер.</p></div>
+    <div class="ti r d4" onclick="om('cl4')"><div class="ti-t">+1 месяц после сдачи</div><h3>Постпродажный контакт</h3><p>Обязательный звонок.</p></div>
+  </div>
+</div></div></div>
+
+<!-- S3 -->
+<div class="section" id="s3"><div class="wrap"><div class="glass">
+  <div class="s-head r"><div class="s-num">03</div><div class="s-meta"><h2>KPI отдела продаж</h2><p>Ключевые показатели менеджеров</p></div></div>
+  <div class="stat-row">
+    <div class="stat rs d1"><span class="stat-v">1д</span><div class="stat-l">Первый контакт</div></div>
+    <div class="stat rs d2"><span class="stat-v">3д</span><div class="stat-l">Обработка заказа</div></div>
+    <div class="stat rs d3"><span class="stat-v">2+</span><div class="stat-l">Вариантов КП</div></div>
+    <div class="stat rs d4"><span class="stat-v">+1мес</span><div class="stat-l">Контакт после сдачи</div></div>
+  </div>
+  <div class="g" style="gap:9px">
+    <div class="kpi-row r d1" onclick="om('kpi1')"><div class="kpi-l"><h3>Скорость обработки заказа</h3><p>Время от заявки до КП</p></div><div class="kpi-sc">10</div><div class="kpi-arr">→</div></div>
+    <div class="kpi-row r d2" onclick="om('kpi2')"><div class="kpi-l"><h3>Согласованность с заказчиком</h3><p>Все детали — до производства</p></div><div class="kpi-sc">8</div><div class="kpi-arr">→</div></div>
+    <div class="kpi-row r d3" onclick="om('kpi3')"><div class="kpi-l"><h3>Требование оплаты</h3><p>Аванс и расчёт по договору</p></div><div class="kpi-sc">5</div><div class="kpi-arr">→</div></div>
+    <div class="kpi-row r d4" onclick="om('kpi4')"><div class="kpi-l"><h3>Внедрение CRM</h3><p>Ведение всех сделок</p></div><div class="kpi-sc">5</div><div class="kpi-arr">→</div></div>
+    <div class="kpi-row r d5" onclick="om('kpi5')"><div class="kpi-l"><h3>Посещаемость / Face ID</h3><p>Обязательная отметка</p></div><div class="kpi-sc">5</div><div class="kpi-arr">→</div></div>
+    <div class="kpi-row r d6" onclick="om('kpi6')"><div class="kpi-l"><h3>Постпродажный контакт</h3><p>Звонок через 1 месяц</p></div><div class="kpi-sc">3</div><div class="kpi-arr">→</div></div>
+  </div>
+</div></div></div>
+
+<!-- S4 -->
+<div class="section" id="s4"><div class="wrap"><div class="glass">
+  <div class="s-head r"><div class="s-num">04</div><div class="s-meta"><h2>KPI начальника производства</h2><p>Нодир Халилов — 21 показатель</p></div></div>
+  <div class="g g3">
+    <div class="card rs d1" onclick="om('pr1')"><span class="card-ico">📅</span><h3>График и присутствие</h3><p>Пн–Сб, 09:00–18:00.</p><div class="hint">Подробнее</div></div>
+    <div class="card rs d2" onclick="om('pr2')"><span class="card-ico">✂️</span><h3>Контроль качества</h3><p>Распил, кромка, малярка, ровер.</p><div class="hint">Подробнее</div></div>
+    <div class="card rs d3" onclick="om('pr3')"><span class="card-ico">🚨</span><h3>ОТК перед отгрузкой</h3><p>Личная ответственность.</p><div class="hint">Подробнее</div></div>
+    <div class="card rs d4" onclick="om('pr4')"><span class="card-ico">📦</span><h3>Снабжение</h3><p>Сроки и верность материалов.</p><div class="hint">Подробнее</div></div>
+    <div class="card rs d5" onclick="om('pr5')"><span class="card-ico">🏭</span><h3>Оборудование и цех</h3><p>ТО станков, порядок.</p><div class="hint">Подробнее</div></div>
+    <div class="card rs d6" onclick="om('pr6')"><span class="card-ico">📸</span><h3>Фотоотчёт ежедневно</h3><p>По каждой бригаде.</p><div class="hint">Подробнее</div></div>
+  </div>
+</div></div></div>
+
+<!-- S5 -->
+<div class="section" id="s5"><div class="wrap"><div class="glass">
+  <div class="s-head r"><div class="s-num">05</div><div class="s-meta"><h2>Мотивация и комиссии</h2><p>Прозрачная финансовая система</p></div></div>
+  <div class="g g4" style="margin-bottom:18px">
+    <div class="comm rro d1" onclick="om('mot1')"><div class="comm-v">1.8×</div><div class="comm-l">Мин. коэффициент</div></div>
+    <div class="comm rro d2" onclick="om('mot2')"><div class="comm-v">2.5×</div><div class="comm-l">Макс. коэффициент</div></div>
+    <div class="comm rro d3" onclick="om('mot3')"><div class="comm-v">4%</div><div class="comm-l">Новый клиент</div></div>
+    <div class="comm rro d4" onclick="om('mot4')"><div class="comm-v">1–1.5%</div><div class="comm-l">С директором</div></div>
+  </div>
+  <div class="pb-grid">
+    <div class="pb bon rl" onclick="om('bonuses')">
+      <h3>✅ Бонусы</h3>
+      <div class="pb-r"><span>Отзыв от клиента</span><span class="pb-v">+$50 / заказ</span></div>
+      <div class="pb-r"><span>Новый клиент</span><span class="pb-v">+4%</span></div>
+      <div class="pb-r"><span>Коэффициент 2.5×</span><span class="pb-v">Макс. маржа</span></div>
+      <div class="pb-r"><span>Все KPI выполнены</span><span class="pb-v">Полная ЗП</span></div>
+    </div>
+    <div class="pb pen rr" onclick="om('fines')">
+      <h3>❌ Штрафы</h3>
+      <div class="pb-r"><span>Ошибка — убыток</span><span class="pb-v">−50% перерасхода</span></div>
+      <div class="pb-r"><span>Прогул</span><span class="pb-v">Вычет из ЗП</span></div>
+      <div class="pb-r"><span>Срыв сроков</span><span class="pb-v">Снижение KPI</span></div>
+      <div class="pb-r"><span>Переделки</span><span class="pb-v">Расходы с мастеров</span></div>
+    </div>
+  </div>
+</div></div></div>
+
+<!-- S6 -->
+<div class="section" id="s6"><div class="wrap"><div class="glass">
+  <div class="s-head r"><div class="s-num">06</div><div class="s-meta"><h2>Дисциплина и присутствие</h2><p>Единые правила коллектива</p></div></div>
+  <div class="g g2">
+    <div class="card rs d1" onclick="om('dis1')"><span class="card-ico">📍</span><h3>Face ID — обязательно</h3><p>Нет отметки = нет на работе.</p><span class="badge bg">5 баллов KPI</span><div class="hint">Подробнее</div></div>
+    <div class="card gold rs d2" onclick="om('dis2')"><span class="card-ico">🗓️</span><h3>Дни рождения</h3><p>Хусния ведёт учёт. Поздравления — обязательно.</p><div class="hint">Подробнее</div></div>
+    <div class="card red rs d3" onclick="om('dis3')"><span class="card-ico">⏰</span><h3>Норма опоздания</h3><p>3 в месяц до 30 мин. Свыше — штраф.</p><span class="badge br">Штраф</span><div class="hint">Подробнее</div></div>
+    <div class="card rs d4" onclick="om('dis4')"><span class="card-ico">📞</span><h3>Корпоративный номер</h3><p>Все переговоры — только корпоративная связь.</p><div class="hint">Подробнее</div></div>
+  </div>
+</div></div></div>
+
+<!-- S7 -->
+<div class="section" id="s7"><div class="wrap"><div class="glass">
+  <div class="s-head r"><div class="s-num">07</div><div class="s-meta"><h2>Цифровые стандарты</h2><p>Технологии как инструмент роста</p></div></div>
+  <div class="g g2" style="margin-bottom:18px">
+    <div class="card rs d1" onclick="om('dig1')"><span class="card-ico">💻</span><h3>CRM-система</h3><p>Все сделки — только в системе.</p><span class="badge bg">KPI: 5 баллов</span><div class="hint">Подробнее</div></div>
+    <div class="card rs d2" onclick="om('dig2')"><span class="card-ico">🗄️</span><h3>Сервер для файлов</h3><p>Расчёты — только на корпоративном сервере.</p><div class="hint">Подробнее</div></div>
+    <div class="card gold rs d3" onclick="om('dig3')"><span class="card-ico">📱</span><h3>Telegram Пн · Ср · Пт</h3><p>Посты три раза в неделю.</p><span class="badge bo">SMM</span><div class="hint">Подробнее</div></div>
+    <div class="card rs d4" onclick="om('dig4')"><span class="card-ico">📸</span><h3>Ежедневный фотоотчёт</h3><p>Фото по каждой бригаде в конце дня.</p><span class="badge bg">KPI: 5 баллов</span><div class="hint">Подробнее</div></div>
+  </div>
+  <ul class="rules">
+    <li class="r d1"><div class="rdot w">!</div><div>КП и задание в производство совпадают 100%. Расхождение по фурнитуре (GTV, Hettich) — грубое нарушение.</div></li>
+    <li class="r d2"><div class="rdot">→</div><div>ЗП рассчитывается только по Face ID и KPI из CRM. Ручные расчёты исключаются.</div></li>
+  </ul>
+</div></div></div>
+
+<!-- MANIFESTO -->
+<div class="manifesto"><div class="man">
+  <h2 class="r">ISOLA — это стандарт</h2>
+  <p class="r d2">Мы строим компанию, где каждый сотрудник понимает свою роль и гордится результатом. Клиент ISOLA рекомендует нас — не потому что его попросили, а потому что это очевидно.</p>
+  <span class="man-q r d4">«Цена слова компании — это всё, что мы имеем.»</span>
+</div></div>
+
+<div class="footer-wrap"><div class="footer">
+  <div class="f-logo">ISOLA</div>
+  <div class="f-info">Interior Solutions · Ташкент<br>isola.uz · @isola_uz<br>Корпоративный стандарт 2026</div>
+</div></div>
+
+</div><!-- /content -->
+
+<!-- MODAL -->
+<div class="mOv" id="mOv" onclick="co(event)">
+  <div class="modal">
+    <div class="modal-top"><div class="m-tag" id="mTag"></div><h2 id="mTitle"></h2><button class="m-close" onclick="cm()">✕</button></div>
+    <div class="modal-body" id="mBody"></div>
+  </div>
+</div>
+
+<script>
+const MD={
+  val1:{tag:'Ценность I',title:'Клиент — руководитель',body:`<p>Каждый запрос — приоритет №1. Мы предвосхищаем потребности.</p><h4>Стандарты</h4><div class="mrow"><span>Первый контакт</span><span class="mv">≤ 1 рабочего дня</span></div><div class="mrow"><span>Вариантов КП</span><span class="mv">Минимум 2</span></div><div class="mrow"><span>Переговоры ведёт</span><span class="mv">только менеджер</span></div><p>Производство и конструктор не контактируют с клиентом до согласования отгрузки.</p>`},
+  val2:{tag:'Ценность II',title:'Слово — договор',body:`<p>Всё обещанное выполняется в срок. Репутация строится с 2008 года.</p><h4>На практике</h4><div class="mrow"><span>Сроки согласованы</span><span class="mv">До производства</span></div><div class="mrow"><span>Договор обновлён</span><span class="mv">Пункт о готовности объекта</span></div><div class="mrow"><span>КП = задание в цех</span><span class="mv">100% (GTV, Hettich)</span></div>`},
+  val3:{tag:'Ценность III',title:'Качество без компромиссов',body:`<p>Контроль на каждом этапе — от чертежей до ОТК.</p><h4>Этапы контроля</h4><div class="mrow"><span>Чертежи</span><span class="mv">До запуска</span></div><div class="mrow"><span>Раскрой / кромка</span><span class="mv">Личная проверка</span></div><div class="mrow"><span>ОТК перед отгрузкой</span><span class="mv">5 баллов KPI</span></div><p>Дорожные расходы при переделке — с нач. производства.</p>`},
+  val4:{tag:'Ценность IV',title:'Единая команда',body:`<h4>Коммуникационная цепь</h4><div class="mrow"><span>Клиент</span><span class="mv">→ Менеджер</span></div><div class="mrow"><span>Менеджер</span><span class="mv">→ Конструктор</span></div><div class="mrow"><span>Конструктор</span><span class="mv">→ Производство</span></div><div class="mrow"><span>Снабжение</span><span class="mv">По заявке, в срок</span></div>`},
+  val5:{tag:'Ценность V',title:'Рост каждый день',body:`<h4>KPI на развитие</h4><div class="mrow"><span>Изучение новых направлений</span><span class="mv">3 балла KPI</span></div><div class="mrow"><span>Внедрение CRM</span><span class="mv">5 баллов KPI</span></div><p>Качество прорисовки развивается до уровня платной услуги.</p>`},
+  val6:{tag:'Ценность VI',title:'Репутация — наш актив',body:`<div class="mrow"><span>Отзыв / благодарность</span><span class="mv">+$50 бонус</span></div><div class="mrow"><span>Контакт через 1 месяц</span><span class="mv">Обязательно</span></div><div class="mrow"><span>Новый клиент по рекомендации</span><span class="mv">+4% комиссии</span></div>`},
+  cl1:{tag:'Стандарт 02',title:'День 1 — Первый контакт',body:`<div class="mrow"><span>Связь с клиентом</span><span class="mv">≤ 1 рабочего дня</span></div><div class="mrow"><span>Вариантов расчёта</span><span class="mv">Минимум 2</span></div><div class="mrow"><span>Категории скидок</span><span class="mv">3 утверждённых уровня</span></div>`},
+  cl2:{tag:'Стандарт 02',title:'Обработка заказа — 1–3 дня',body:`<div class="mrow"><span>Проектный заказ</span><span class="mv">Максимум 3 дня</span></div><div class="mrow"><span>Кухня / 2 комнаты</span><span class="mv">1 день</span></div><div class="mrow"><span>Вес KPI</span><span class="mv">10 баллов</span></div>`},
+  cl3:{tag:'Стандарт 02',title:'Согласование перед производством',body:`<div class="mrow"><span>Материалы и декоры</span><span class="mv">До передачи</span></div><div class="mrow"><span>Фурнитура</span><span class="mv">GTV, Hettich — 100%</span></div><div class="mrow"><span>Расходники</span><span class="mv">В лист производства</span></div><div class="mrow"><span>Сроки</span><span class="mv">В договоре</span></div>`},
+  cl4:{tag:'Стандарт 02',title:'+1 месяц — Постпродажный контакт',body:`<div class="mrow"><span>Контакт через 1 месяц</span><span class="mv">3 балла KPI</span></div><div class="mrow"><span>Отзыв</span><span class="mv">+$50 бонус</span></div><div class="mrow"><span>Новый заказ</span><span class="mv">Доп. комиссия</span></div>`},
+  kpi1:{tag:'KPI Продажи',title:'Скорость обработки — 10 баллов',body:`<div class="mrow"><span>Первый контакт</span><span class="mv">≤ 1 дня</span></div><div class="mrow"><span>Проектный заказ</span><span class="mv">≤ 3 дней</span></div><div class="mrow"><span>Кухня / до 2 комнат</span><span class="mv">≤ 1 дня</span></div><p>Фиксируется в CRM. Нарушение = снижение KPI.</p>`},
+  kpi2:{tag:'KPI Продажи',title:'Согласованность — 8 баллов',body:`<div class="mrow"><span>КП = задание</span><span class="mv">100%</span></div><div class="mrow"><span>Материалы согласованы</span><span class="mv">Письменно</span></div><div class="mrow"><span>Расходники в лист</span><span class="mv">Кол-во + м²</span></div>`},
+  kpi3:{tag:'KPI Продажи',title:'Требование оплаты — 5 баллов',body:`<div class="mrow"><span>Аванс</span><span class="mv">До производства</span></div><div class="mrow"><span>Промежуточный</span><span class="mv">По договору</span></div><div class="mrow"><span>Финальный расчёт</span><span class="mv">До / при отгрузке</span></div>`},
+  kpi4:{tag:'KPI Продажи',title:'Внедрение CRM — 5 баллов',body:`<div class="mrow"><span>База клиентов</span><span class="mv">Полная история</span></div><div class="mrow"><span>Воронка</span><span class="mv">Стадии и задачи</span></div><div class="mrow"><span>Директор</span><span class="mv">Видит всё</span></div><p>ЗП = Face ID + KPI из CRM.</p>`},
+  kpi5:{tag:'KPI Продажи',title:'Посещаемость / Face ID — 5 баллов',body:`<div class="mrow"><span>Опозданий / месяц</span><span class="mv">3 (до 30 мин)</span></div><div class="mrow"><span>Нет отметки</span><span class="mv r">= Отсутствие</span></div><div class="mrow"><span>Прогул</span><span class="mv r">Вычет из ЗП</span></div>`},
+  kpi6:{tag:'KPI Продажи',title:'Постпродажный контакт — 3 балла',body:`<div class="mrow"><span>Отзыв клиента</span><span class="mv">+$50</span></div><div class="mrow"><span>Рекомендация</span><span class="mv">+4%</span></div><div class="mrow"><span>Повторный заказ</span><span class="mv">Доп. комиссия</span></div>`},
+  pr1:{tag:'KPI Производство',title:'График и присутствие',body:`<div class="mrow"><span>Дни</span><span class="mv">Пн — Сб</span></div><div class="mrow"><span>Часы</span><span class="mv">09:00 — 18:00</span></div><div class="mrow"><span>Выходных по необходимости</span><span class="mv">3 дня / месяц</span></div><div class="mrow"><span>Сверх нормы</span><span class="mv r">Вычет из ЗП</span></div>`},
+  pr2:{tag:'KPI Производство',title:'Контроль качества — все этапы',body:`<div class="mrow"><span>Недостатки в чертежах</span><span class="mv">2 балла</span></div><div class="mrow"><span>Качество распила</span><span class="mv">2 балла</span></div><div class="mrow"><span>Качество кромки</span><span class="mv">2 балла</span></div><div class="mrow"><span>Качество малярки</span><span class="mv">4 балла</span></div><div class="mrow"><span>Ровер / фреза</span><span class="mv">3 балла</span></div><div class="mrow"><span>Проверка кроя / расходников</span><span class="mv">5 баллов</span></div>`},
+  pr3:{tag:'KPI Производство',title:'ОТК перед отгрузкой — 5 баллов',body:`<div class="mrow"><span>Внешний вид / геометрия</span><span class="mv">Проверка</span></div><div class="mrow"><span>Фурнитура и механизмы</span><span class="mv">Работоспособность</span></div><div class="mrow"><span>Соответствие чертежу</span><span class="mv">100%</span></div><div class="mrow"><span>Жалоба клиента</span><span class="mv r">Снижение KPI</span></div>`},
+  pr4:{tag:'KPI Производство',title:'Контроль снабжения',body:`<div class="mrow"><span>Сроки закупа</span><span class="mv">5 баллов</span></div><div class="mrow"><span>Верность материалов</span><span class="mv">5 баллов</span></div><div class="mrow"><span>Подача заявки</span><span class="mv">4 балла</span></div>`},
+  pr5:{tag:'KPI Производство',title:'Оборудование и порядок',body:`<div class="mrow"><span>Контроль станков</span><span class="mv">4 балла</span></div><div class="mrow"><span>Чистота цеха</span><span class="mv">2 балла</span></div><div class="mrow"><span>Привлечение доп. сил</span><span class="mv">3 балла</span></div><p>ТО совместно с Рустам-ака. Предотвращение аварийных остановок.</p>`},
+  pr6:{tag:'KPI Производство',title:'Ежедневный фотоотчёт — 5 баллов',body:`<div class="mrow"><span>По каждой бригаде</span><span class="mv">Отдельно</span></div><div class="mrow"><span>Фотографии</span><span class="mv">Обязательны</span></div><div class="mrow"><span>Канал</span><span class="mv">Telegram</span></div>`},
+  mot1:{tag:'Мотивация',title:'Коэффициент 1.8× — минимум',body:`<div class="mrow"><span>Минимальный порог</span><span class="mv">1.8×</span></div><div class="mrow"><span>Рекомендованный</span><span class="mv">2.0–2.2×</span></div><div class="mrow"><span>Цель</span><span class="mv">2.5×</span></div><p>Продажа ниже минимума — согласование с директором.</p>`},
+  mot2:{tag:'Мотивация',title:'Коэффициент 2.5× — цель',body:`<p>Достигается через качество презентации, выявление потребностей и 2+ вариантов КП с разными ценовыми точками. Высокий коэффициент — следствие доверия клиента.</p>`},
+  mot3:{tag:'Мотивация',title:'4% — новый клиент',body:`<div class="mrow"><span>Новый / по рекомендации</span><span class="mv">+4%</span></div><div class="mrow"><span>С участием директора</span><span class="mv">1–1.5%</span></div><p>Разные коэффициенты для новых и постоянных клиентов.</p>`},
+  mot4:{tag:'Мотивация',title:'1–1.5% при работе с директором',body:`<p>При частичном участии директора в обработке заказа — менеджерская комиссия 1–1.5%. Точный процент определяется степенью участия. В стадии утверждения.</p>`},
+  bonuses:{tag:'Мотивация',title:'Полная система бонусов',body:`<h4>Менеджеры</h4><div class="mrow"><span>Отзыв от клиента</span><span class="mv">+$50 / заказ</span></div><div class="mrow"><span>Новый клиент</span><span class="mv">+4%</span></div><div class="mrow"><span>Коэффициент 2.5×</span><span class="mv">Макс. маржа</span></div><div class="mrow"><span>Все KPI выполнены</span><span class="mv">Полная ЗП</span></div><h4>Начальник производства</h4><div class="mrow"><span>Объекты в срок</span><span class="mv">5 баллов</span></div><div class="mrow"><span>Фотоотчёт ежедневно</span><span class="mv">5 баллов</span></div>`},
+  fines:{tag:'Мотивация',title:'Система штрафов',body:`<div class="mrow"><span>Ошибка — убыток</span><span class="mv r">−50% перерасхода</span></div><div class="mrow"><span>Прогул</span><span class="mv r">Вычет из ЗП</span></div><div class="mrow"><span>Опоздание сверх нормы</span><span class="mv r">Штраф из KPI</span></div><div class="mrow"><span>Срыв срока сдачи</span><span class="mv r">Снижение KPI</span></div><div class="mrow"><span>Переделки</span><span class="mv r">Расходы с мастеров</span></div>`},
+  dis1:{tag:'Дисциплина',title:'Face ID — учёт рабочего времени',body:`<div class="mrow"><span>Отметка прихода</span><span class="mv">Обязательно</span></div><div class="mrow"><span>Отметка ухода</span><span class="mv">Обязательно</span></div><div class="mrow"><span>Нет отметки</span><span class="mv r">= Отсутствие</span></div><div class="mrow"><span>Вес в KPI</span><span class="mv">5 баллов</span></div>`},
+  dis2:{tag:'Дисциплина',title:'Дни рождения',body:`<p>Хусния ведёт учёт дней рождений всего коллектива. Корпоративное поздравление — обязательная часть культуры ISOLA.</p>`},
+  dis3:{tag:'Дисциплина',title:'Норма опоздания и штрафы',body:`<div class="mrow"><span>Допустимо опозданий</span><span class="mv">3 в месяц</span></div><div class="mrow"><span>Максимальное время</span><span class="mv">30 минут</span></div><div class="mrow"><span>4-е опоздание</span><span class="mv r">Штраф из KPI</span></div><div class="mrow"><span>Прогул</span><span class="mv r">Вычет из ЗП</span></div>`},
+  dis4:{tag:'Дисциплина',title:'Только корпоративная связь',body:`<div class="mrow"><span>Переговоры с клиентами</span><span class="mv">Корпоративный номер</span></div><div class="mrow"><span>Чаты</span><span class="mv">Telegram корпоративный</span></div><div class="mrow"><span>Почта</span><span class="mv">@isola.uz</span></div><div class="mrow"><span>Личный номер клиентам</span><span class="mv r">Запрещено</span></div>`},
+  dig1:{tag:'Digital',title:'CRM-система',body:`<div class="mrow"><span>База клиентов</span><span class="mv">Полная история</span></div><div class="mrow"><span>Воронка</span><span class="mv">Стадии и задачи</span></div><div class="mrow"><span>Менеджер</span><span class="mv">Только своих</span></div><div class="mrow"><span>Директор</span><span class="mv">Всё</span></div>`},
+  dig2:{tag:'Digital',title:'Корпоративный сервер',body:`<div class="mrow"><span>КП / все версии</span><span class="mv">На сервере</span></div><div class="mrow"><span>Чертежи и задания</span><span class="mv">По объектам</span></div><div class="mrow"><span>Договоры</span><span class="mv">Юридическая база</span></div><p>Потеря файлов = потеря истории клиента. Личные папки запрещены.</p>`},
+  dig3:{tag:'Digital',title:'SMM в Telegram — Пн / Ср / Пт',body:`<div class="mrow"><span>Понедельник</span><span class="mv">Пост + Сторис</span></div><div class="mrow"><span>Среда</span><span class="mv">Пост + Сторис</span></div><div class="mrow"><span>Пятница</span><span class="mv">Пост + Сторис</span></div><h4>Типы контента</h4><p>Завершённые объекты, материалы, процесс производства, команда ISOLA.</p>`},
+  dig4:{tag:'Digital',title:'Ежедневный фотоотчёт',body:`<div class="mrow"><span>По каждой бригаде</span><span class="mv">Отдельно</span></div><div class="mrow"><span>Фотографии</span><span class="mv">Обязательны</span></div><div class="mrow"><span>Канал</span><span class="mv">Telegram</span></div><div class="mrow"><span>KPI</span><span class="mv">5 баллов</span></div>`},
+};
+
+function om(id){const d=MD[id];if(!d)return;document.getElementById('mTag').textContent=d.tag;document.getElementById('mTitle').textContent=d.title;document.getElementById('mBody').innerHTML=d.body;document.getElementById('mOv').classList.add('open');document.body.style.overflow='hidden';}
+function cm(){document.getElementById('mOv').classList.remove('open');document.body.style.overflow='';}
+function co(e){if(e.target===document.getElementById('mOv'))cm();}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')cm();});
+
+window.addEventListener('scroll',()=>{
+  document.getElementById('prog').style.width=(window.scrollY/(document.documentElement.scrollHeight-innerHeight)*100)+'%';
+  document.getElementById('nav').classList.toggle('show',window.scrollY>innerHeight*.42);
+});
+
+const obs=new IntersectionObserver(entries=>{entries.forEach(e=>{if(e.isIntersecting)e.target.classList.add('vis');});},{threshold:.08,rootMargin:'0px 0px -28px 0px'});
+document.querySelectorAll('.r,.rl,.rr,.rs,.rro').forEach(el=>obs.observe(el));
+
+window.addEventListener('scroll',()=>{
+  const y=window.scrollY;
+  if(y<innerHeight*1.2){const els=document.querySelectorAll('.c-logo,.c-sub,.c-line,.c-title,.c-desc,.c-badge');els.forEach(el=>{el.style.transform=`translateY(${y*.28}px)`;el.style.opacity=Math.max(0,1-y/innerHeight*1.3);});}
+});
+
+const secs=document.querySelectorAll('.section[id]');
+const nls=document.querySelectorAll('.nav-links a');
+const so=new IntersectionObserver(entries=>{entries.forEach(e=>{if(e.isIntersecting){nls.forEach(a=>a.classList.remove('active'));const l=document.querySelector(`.nav-links a[href="#${e.target.id}"]`);if(l)l.classList.add('active');}});},{threshold:.32});
+secs.forEach(s=>so.observe(s));
+</script>
+</body>
+</html>
